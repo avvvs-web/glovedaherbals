@@ -48,7 +48,7 @@ export async function SiteHeader({ actions }: { actions?: ReactNode }) {
       },
       {
         title: "Gloveda",
-        links: [home, story, { name: "Journal", href: shopUrl("/blogs") }, { name: "Gloveda Experience", href: EXPERIENCE_URL }, { name: "Gloveda Revive", href: REVIVE_URL }, help, { name: "Track your order", href: shopUrl("/track") }, { name: "Wishlist", href: wishlist }, { name: "Sign in", href: shopUrl("/account") }],
+        links: [home, story, { name: "Journal", href: shopUrl("/blogs") }, { name: "Gloveda Experience", href: EXPERIENCE_URL }, { name: "Gloveda Revive", href: REVIVE_URL }, help, { name: "Track your order", href: shopUrl("/track") }, { name: "Wishlist", href: wishlist }, { name: "Your account", href: shopUrl("/account") }],
       },
     ],
   };

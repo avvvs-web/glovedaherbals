@@ -1,7 +1,8 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { currentSession, deleteAddress, saveAddress, updateName, type Saved, type Session } from "@/lib/shop/customer";
+import { beginSignIn, cookieOptions, COOKIES, currentSession, deleteAddress, saveAddress, signInReady, signOutUrl, updateName, type Saved, type Session } from "@/lib/shop/customer";
 import { shopUrl } from "@/lib/site";
 
 /**
@@ -14,7 +15,7 @@ const text = (form: FormData, key: string, max = 120) => String(form.get(key) ??
 async function signedIn(tab: string): Promise<Session> {
   const s = await currentSession();
   if (s === "expired") redirect(shopUrl(`/account/refresh?to=${encodeURIComponent(`/account?tab=${tab}`)}`));
-  if (s === "none") redirect(shopUrl(`/account?tab=${tab}&signin=expired`));
+  if (s === "none") redirect(shopUrl(`/account/signin?notice=expired&to=${encodeURIComponent(`/account?tab=${tab}`)}`));
   return s;
 }
 
@@ -62,4 +63,34 @@ export async function deleteAddressAction(form: FormData) {
   const id = text(form, "id", 80);
   if (!id) back("addresses", { ok: false, message: "That address could not be found." });
   back("addresses", await deleteAddress(session, id));
+}
+
+/** What the sign-in form shows after a try that could not go on: the reason, and the email as typed. */
+export type SignInState = { error?: string; email?: string };
+
+/**
+ * The sign-in form. The email is posted here (never put in an address), checked, and handed to Shopify,
+ * which emails the customer a code and checks it on its own page. This site only remembers the attempt,
+ * in a short-lived cookie, so that the answer Shopify sends back can be matched to this browser.
+ */
+export async function signInAction(_prev: SignInState, form: FormData): Promise<SignInState> {
+  const email = text(form, "email", 254);
+  if (!email) return { error: "Enter your email address." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { error: "Enter an email address like name@example.com.", email };
+  const start = signInReady ? await beginSignIn(text(form, "to", 300), email) : null;
+  if (!start) return { error: "Sign-in could not be reached just now. Please try again in a little while.", email };
+  (await cookies()).set(COOKIES.auth, start.cookie, cookieOptions.auth);
+  redirect(start.url);
+}
+
+/**
+ * Sign out. A form posts here, so another site cannot sign a customer out by linking to an address.
+ * The customer is forgotten on this site, then their session is ended at Shopify, which returns them.
+ */
+export async function signOutAction() {
+  const jar = await cookies();
+  const url = await signOutUrl(jar.get(COOKIES.id)?.value);
+  jar.set(COOKIES.session, "", cookieOptions.gone);
+  jar.set(COOKIES.id, "", cookieOptions.gone);
+  redirect(url);
 }

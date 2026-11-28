@@ -4,7 +4,7 @@ import { StoreDown } from "@/components/shop/ProductCard";
 import { redirect } from "next/navigation";
 import { Icon, type IconName } from "@/components/shop/ui/Icon";
 import { currentSession, getAddresses, getOrders, getProfile, type AddressFields, type Session } from "@/lib/shop/customer";
-import { deleteAddressAction, saveAddressAction, saveProfileAction } from "./actions";
+import { deleteAddressAction, saveAddressAction, saveProfileAction, signOutAction } from "./actions";
 import { formatMoney, getProducts } from "@/lib/shop/data";
 import { shopUrl } from "@/lib/site";
 
@@ -229,10 +229,12 @@ export default async function AccountPage({ searchParams }: PageProps<"/shop/acc
               </a>
             ))}
             {session ? (
-              <a className="gx-acct__tab" href={shopUrl("/account/logout")}>
-                <Icon name="close" />
-                Sign out
-              </a>
+              <form action={signOutAction}>
+                <button className="gx-acct__tab gx-acct__signout" type="submit">
+                  <Icon name="close" />
+                  Sign out
+                </button>
+              </form>
             ) : null}
           </nav>
         </aside>

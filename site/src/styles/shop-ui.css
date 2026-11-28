@@ -1333,6 +1333,16 @@ html[data-header="hidden"] .gx-rtabs[data-stuck="true"] {
 .gx-acct__tab[aria-current="page"] {
   box-shadow: inset 2px 0 0 var(--gl-gold);
 }
+/* Sign out is a form button (so it cannot be triggered by a link), drawn as one of the tabs. */
+.gx-acct__signout {
+  width: 100%;
+  padding: 0;
+  border-width: 0 0 1px;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
 .gx-acct__gate {
   display: grid;
   gap: var(--space-3);
@@ -1519,21 +1529,123 @@ html[data-header="hidden"] .gx-rtabs[data-stuck="true"] {
   color: var(--color-text-muted);
   cursor: pointer;
 }
-.gx-signin {
-  display: grid;
-  gap: var(--space-7);
-  max-width: 30rem;
-  padding-top: var(--space-7);
+/* ---------- Sign in: one framed card, the form beside a wine panel that says what an account is for ---------- */
+.gx-auth {
+  padding-top: calc(72px + var(--space-7));
 }
-.gx-signin__why {
+.gx-auth__frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 60rem;
+  margin-inline: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.gx-auth__main {
+  display: grid;
+  gap: var(--space-5);
+  align-content: center;
+  padding: var(--space-7) var(--space-5);
+}
+.gx-auth__head {
+  display: grid;
+  gap: var(--space-2);
+}
+.gx-auth__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-heading);
+}
+.gx-auth__lead {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.gx-auth__or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.gx-auth__or::before,
+.gx-auth__or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+.gx-auth__alt {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+}
+.gx-auth__secure {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.gx-auth__secure svg {
+  flex: none;
+  margin-top: 0.15em;
+  color: var(--color-success);
+}
+.gx-auth__side {
+  display: grid;
+  gap: var(--space-5);
+  align-content: center;
+  padding: var(--space-7) var(--space-5);
+}
+.gx-auth__sideTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-snug);
+  color: var(--color-heading);
+  text-wrap: balance;
+}
+.gx-auth__perks {
   list-style: none;
   margin: 0;
   padding: var(--space-5) 0 0;
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-4);
   border-top: 1px solid var(--color-border);
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
+}
+.gx-auth__perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.gx-auth__perks svg {
+  flex: none;
+  margin-top: 0.2em;
+  color: var(--color-accent);
+}
+@media (width >= 48rem) {
+  .gx-auth__frame {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    min-height: 34rem;
+  }
+  .gx-auth__side {
+    order: -1;
+    padding: var(--space-8) var(--space-7);
+  }
+  .gx-auth__main {
+    padding: var(--space-8) var(--space-7);
+  }
 }
 .gx-row__note {
   max-width: 44em;

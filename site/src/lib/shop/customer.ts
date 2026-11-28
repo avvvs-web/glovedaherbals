@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 /**
@@ -21,11 +21,14 @@ export const SIGNED_OUT = `${ORIGIN}/account`;
 
 export const signInReady = Boolean(CLIENT_ID && STORE);
 
-const AUTH_COOKIE = "gl_auth"; // the sign-in in progress: state, PKCE verifier, where to return
-const SESSION_COOKIE = "gl_session"; // access and refresh tokens
-const ID_COOKIE = "gl_idt"; // the ID token, needed only to sign out at Shopify
+// The "__Host-" prefix makes the browser accept these only over HTTPS, for this exact host and the whole
+// site, so no other gloveda.co address can set or replace them.
+const AUTH_COOKIE = "__Host-gl_auth"; // the sign-in in progress: state, nonce, PKCE verifier, where to return
+const SESSION_COOKIE = "__Host-gl_session"; // access and refresh tokens
+const ID_COOKIE = "__Host-gl_idt"; // the ID token, needed only to sign out at Shopify
 const base = { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/" };
-export const cookieOptions = { auth: { ...base, maxAge: 600 }, session: { ...base, maxAge: 60 * 60 * 24 * 30 } };
+/** `gone` removes a cookie: a "__Host-" cookie is only removed by one set the same way, already expired. */
+export const cookieOptions = { auth: { ...base, maxAge: 600 }, session: { ...base, maxAge: 60 * 60 * 24 * 30 }, gone: { ...base, maxAge: 0 } };
 export const COOKIES = { auth: AUTH_COOKIE, session: SESSION_COOKIE, id: ID_COOKIE };
 
 type OpenId = { authorization_endpoint: string; token_endpoint: string; end_session_endpoint: string };
@@ -54,7 +57,7 @@ function unpack<T>(s: string | undefined): T | null {
   }
 }
 
-export type Pending = { state: string; verifier: string; to: string };
+export type Pending = { state: string; nonce: string; verifier: string; to: string };
 export type Session = { access: string; refresh?: string; expires: number };
 
 /** Only paths on this site are accepted as a place to return to. */
@@ -64,13 +67,14 @@ export const safePath = (to: string | null | undefined) => (to && /^\/(?!\/)[\w\
 export async function beginSignIn(to: string, email?: string): Promise<{ url: string; cookie: string } | null> {
   const conf = await openid();
   if (!conf || !CLIENT_ID) return null;
-  const pending: Pending = { state: b64url(randomBytes(24)), verifier: b64url(randomBytes(48)), to: safePath(to) };
+  const pending: Pending = { state: b64url(randomBytes(24)), nonce: b64url(randomBytes(24)), verifier: b64url(randomBytes(48)), to: safePath(to) };
   const url = new URL(conf.authorization_endpoint);
   url.searchParams.set("scope", "openid email customer-account-api:full");
   url.searchParams.set("client_id", CLIENT_ID);
   url.searchParams.set("response_type", "code");
   url.searchParams.set("redirect_uri", CALLBACK);
   url.searchParams.set("state", pending.state);
+  url.searchParams.set("nonce", pending.nonce);
   url.searchParams.set("code_challenge", b64url(createHash("sha256").update(pending.verifier).digest()));
   url.searchParams.set("code_challenge_method", "S256");
   // The email typed on this site's sign-in page is handed on, so Shopify's page can start from it.
@@ -79,6 +83,14 @@ export async function beginSignIn(to: string, email?: string): Promise<{ url: st
 }
 
 export const readPending = (cookie: string | undefined) => unpack<Pending>(cookie);
+
+/** Compares two secrets without the time taken giving away how much of them matched. */
+export function same(a: string | null | undefined, b: string | null | undefined): boolean {
+  if (!a || !b) return false;
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
 
 type Tokens = { access_token: string; expires_in: number; id_token?: string; refresh_token?: string };
 
@@ -108,10 +120,21 @@ async function token(params: Record<string, string>): Promise<Tokens | null> {
 
 const toSession = (t: Tokens, keep?: string): Session => ({ access: t.access_token, refresh: t.refresh_token ?? keep, expires: Date.now() + Math.max(60, t.expires_in - 60) * 1000 });
 
-/** Exchange the code Shopify sent back for the customer's tokens. */
-export async function finishSignIn(code: string, verifier: string): Promise<{ session: string; id?: string } | null> {
-  const t = await token({ grant_type: "authorization_code", redirect_uri: CALLBACK, code, code_verifier: verifier });
-  return t ? { session: pack(toSession(t)), id: t.id_token } : null;
+/**
+ * Exchange the code Shopify sent back for the customer's tokens. The ID token that comes with them must
+ * carry the nonce this browser's attempt was started with; otherwise the answer belongs to another
+ * attempt and is refused. (The token arrives straight from Shopify's token endpoint over TLS, which
+ * OpenID Connect accepts in place of checking its signature.)
+ */
+export async function finishSignIn(code: string, pending: Pending): Promise<{ session: string; id: string } | null> {
+  const t = await token({ grant_type: "authorization_code", redirect_uri: CALLBACK, code, code_verifier: pending.verifier });
+  if (!t) return null;
+  const claims = unpack<{ nonce?: string }>(t.id_token?.split(".")[1]);
+  if (!t.id_token || !same(claims?.nonce, pending.nonce)) {
+    console.error("[account] sign-in refused: the ID token did not carry this attempt's nonce");
+    return null;
+  }
+  return { session: pack(toSession(t)), id: t.id_token };
 }
 
 /** A fresh access token from the refresh token, or null when the customer has to sign in again. */
