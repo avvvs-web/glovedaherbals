@@ -6,6 +6,11 @@
 export const SITE_NAME = "Gloveda";
 export const BRAND = "Gloveda";
 
+/** Arya Vaidya Vilasini Vaidya Sala was established in 1921; the "years of heritage" figure is counted from it. */
+export const FOUNDED = 1921;
+/** Years since the founding, so the copy stays right each new year (105 in 2026). */
+export const heritageYears = () => new Date().getFullYear() - FOUNDED;
+
 /** Canonical origin of this site. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://gloveda.co").replace(/\/$/, "");
 

@@ -1,6 +1,6 @@
 import { Reveal } from "@/components/motion/Reveal";
 import { Icon } from "@/components/ui/Icon";
-import { reviveUrl } from "@/lib/site";
+import { heritageYears, reviveUrl } from "@/lib/site";
 
 /**
  * Gloveda Revive, the brand's skin and hair clinics and their partnership model. Wording is taken from
@@ -35,7 +35,7 @@ export function Revive() {
           <h2 id="revive-title" className="gx-display">
             Bring Gloveda Revive to your town.
           </h2>
-          <p className="gx-lead">A 105-year-old Ayurvedic legacy, equipped with formulations, protocols and training.</p>
+          <p className="gx-lead">A {heritageYears()}-year-old Ayurvedic legacy, equipped with formulations, protocols and training.</p>
           <p className="gl-body">
             Revive is expanding across Kerala and beyond. Partner with us to run a Revive clinic, or add a Revive treatment room to your existing salon, spa or Ayurveda
             centre.

@@ -8,11 +8,16 @@ import { ExperiencePartners } from "@/components/sections/ExperiencePartners";
 import { Family } from "@/components/sections/Family";
 import { OurStory } from "@/components/sections/OurStory";
 import { Revive } from "@/components/sections/Revive";
-import { shopUrl } from "@/lib/site";
+import { heritageYears, shopUrl } from "@/lib/site";
+
+/** Rebuilt once a day, so the years-of-heritage figure turns over with the calendar year. */
+export const revalidate = 86400;
+
+const YEARS = heritageYears();
 
 const title = "Gloveda | Ayurvedic Skincare & Hair Care Products";
 const description =
-  "Gloveda: doctor-formulated Ayurvedic skincare and hair care, treatments for hospitality and Revive skin and hair clinics, rooted in 105 years of Ayurvedic heritage.";
+  `Gloveda: doctor-formulated Ayurvedic skincare and hair care, hospitality treatments and Revive clinics, rooted in ${YEARS} years of Ayurvedic heritage.`;
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -49,7 +54,7 @@ const chapters: Chapter[] = [
     to: 44,
     h1: true,
     title: "Gloveda: Ayurvedic Skincare & Hair Care",
-    body: "Rituals for skin and hair, 105 years in the making.",
+    body: `Rituals for skin and hair, ${YEARS} years in the making.`,
     cta: { label: "Shop the collection", href: shopUrl("/collections/all") },
   },
   {

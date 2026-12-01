@@ -1,5 +1,5 @@
 import { COMPANY } from "@/content/policies";
-import { BRAND, EXPERIENCE_URL, REVIVE_URL, SHOP_ORIGIN, SITE_URL, social } from "@/lib/site";
+import { BRAND, EXPERIENCE_URL, FOUNDED, REVIVE_URL, SHOP_ORIGIN, SITE_URL, social } from "@/lib/site";
 
 /**
  * Structured data (JSON-LD) for search engines and AI answer engines. Only verified values: the brand,
@@ -35,7 +35,7 @@ export function SiteJsonLd() {
           { "@type": "Brand", name: "Gloveda Revive", url: `${REVIVE_URL}/` },
         ],
         sameAs: social.map((s) => s.url),
-        parentOrganization: { "@type": "Organization", name: COMPANY.name, foundingDate: "1921", address: { "@type": "PostalAddress", streetAddress: "Taluk Road, Puthiyara PO", addressLocality: "Kozhikode", addressRegion: "Kerala", postalCode: "673004", addressCountry: "IN" } },
+        parentOrganization: { "@type": "Organization", name: COMPANY.name, foundingDate: String(FOUNDED), foundingLocation: { "@type": "Place", name: "Kozhikode, Kerala, India" }, founder: { "@type": "Person", name: "K. Neelakandan Vaidyar", honorificPrefix: "Sri" }, address: { "@type": "PostalAddress", streetAddress: "Taluk Road, Puthiyara PO", addressLocality: "Kozhikode", addressRegion: "Kerala", postalCode: "673004", addressCountry: "IN" } },
         contactPoint: [{ "@type": "ContactPoint", contactType: "customer service", email: COMPANY.email, telephone: COMPANY.phone.replace(/\s/g, ""), areaServed: "IN", availableLanguage: ["en"] }],
       },
       {
