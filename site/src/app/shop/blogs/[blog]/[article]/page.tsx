@@ -4,7 +4,7 @@ import { JournalDown } from "@/components/blog/ArticleList";
 import { ProductRow } from "@/components/shop/ui/ProductRow";
 import { formatDate, getArticle, getArticles, mentionedProducts } from "@/lib/blog";
 import { getProducts } from "@/lib/shop/data";
-import { abs, breadcrumbs, JsonLd, ORG_ID } from "@/lib/seo";
+import { abs, breadcrumbs, JsonLd, ORG_ID, DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { BRAND, shopUrl } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/shop/blogs/[blog]/[article]">): Promise<Metadata> {
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/blogs/[blog]
     title: a.title,
     description: a.excerpt,
     alternates: { canonical: url },
-    openGraph: { type: "article", title: a.title, description: a.excerpt, url, publishedTime: a.published, modifiedTime: a.updated },
+    openGraph: { type: "article", title: a.title, description: a.excerpt, url, publishedTime: a.published, modifiedTime: a.updated, images: [DEFAULT_OG_IMAGE] },
   };
 }
 

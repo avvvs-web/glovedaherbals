@@ -5,7 +5,7 @@ import { Icon } from "@/components/shop/ui/Icon";
 import { ProductRow } from "@/components/shop/ui/ProductRow";
 import { concernBySlug, concerns, matchConcern } from "@/lib/shop/concerns";
 import { getCollectionProducts, getProducts } from "@/lib/shop/data";
-import { breadcrumbs, itemList, JsonLd } from "@/lib/seo";
+import { breadcrumbs, DEFAULT_OG_IMAGE, itemList, JsonLd } from "@/lib/seo";
 import { shopUrl } from "@/lib/site";
 
 export function generateStaticParams() {
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/concerns/[sl
     title: concern ? `${concern.name}: shop by concern` : "Shop by concern",
     description,
     alternates: { canonical: shopUrl(`/concerns/${slug}`) },
-    ...(concern && description ? { openGraph: { title: `${concern.name}: shop by concern | Gloveda Herbals`, description, url: shopUrl(`/concerns/${slug}`) } } : {}),
+    ...(concern && description ? { openGraph: { title: `${concern.name}: shop by concern | Gloveda Herbals`, description, url: shopUrl(`/concerns/${slug}`), images: [DEFAULT_OG_IMAGE] } } : {}),
   };
 }
 

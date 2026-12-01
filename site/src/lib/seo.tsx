@@ -14,6 +14,22 @@ export function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
+/**
+ * Shortens text for a meta description without cutting a word in half: it ends at the last full sentence
+ * that fits, or failing that at the last whole word, followed by an ellipsis.
+ */
+export function clip(text: string, max: number): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const head = t.slice(0, max);
+  const sentence = head.match(/^.*[.!?](?=\s|$)/);
+  if (sentence && sentence[0].length >= max * 0.6) return sentence[0];
+  return `${head.slice(0, max - 1).replace(/[\s,;:–—-]+\S*$/, "")}…`;
+}
+
+/** The share image for pages without one of their own. A page that sets openGraph replaces the layout's, so it must list this again. */
+export const DEFAULT_OG_IMAGE = { url: "/media/og-1200x630.jpg", width: 1200, height: 630, alt: "Gloveda Herbals products in a row at dusk." };
+
 export const ORG_ID = `${SHOP_BASE}/#org`;
 
 /** Organization + WebSite (with site search), on every page from the root layout. */

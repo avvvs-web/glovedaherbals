@@ -18,7 +18,7 @@ import { concerns, matchConcern } from "@/lib/shop/concerns";
 import { formatMoney, getCollectionProducts, getProduct, getProducts, type ShopProduct } from "@/lib/shop/data";
 import { describe } from "@/lib/shop/describe";
 import { getProductReviews } from "@/lib/shop/reviews";
-import { abs, breadcrumbs, JsonLd, ORG_ID } from "@/lib/seo";
+import { abs, breadcrumbs, JsonLd, ORG_ID, clip } from "@/lib/seo";
 import { collections, shopUrl } from "@/lib/site";
 
 /** The approved brand statements, and nothing else: no delivery, returns or results promises are made here. */
@@ -65,11 +65,11 @@ export async function generateMetadata({ params }: PageProps<"/shop/products/[ha
   const d = describe(product.description);
   return {
     title: product.title,
-    description: (d.about || product.description[0] || "").slice(0, 155) || undefined,
+    description: clip(d.about || product.description[0] || "", 155) || undefined,
     alternates: { canonical: shopUrl(`/products/${handle}`) },
     openGraph: {
       title: product.title,
-      description: (d.about || product.description[0] || "").slice(0, 200) || undefined,
+      description: clip(d.about || product.description[0] || "", 200) || undefined,
       url: shopUrl(`/products/${handle}`),
       images: product.images[0] ? [{ url: product.images[0].src, alt: product.title }] : undefined,
     },

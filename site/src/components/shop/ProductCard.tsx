@@ -16,7 +16,7 @@ export function ProductCard({ product, priority = false, named = true }: { produ
   return (
     <li className="gx-card">
       <div className="gx-card__media">
-        <Plate images={product.images} priority={priority} transitionName={named ? `product-${product.handle}` : undefined} />
+        <Plate images={product.images} alt={product.title} priority={priority} transitionName={named ? `product-${product.handle}` : undefined} />
         <div className="gx-card__actions">
           <Heart handle={product.handle} title={product.title} />
         </div>
