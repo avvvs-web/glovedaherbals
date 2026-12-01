@@ -5,6 +5,7 @@ import { FilmLoader } from "@/components/storytelling/FilmLoader";
 import { ScrollFilm, type Chapter } from "@/components/storytelling/ScrollFilm";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ExperiencePartners } from "@/components/sections/ExperiencePartners";
+import { Faq } from "@/components/sections/Faq";
 import { Family } from "@/components/sections/Family";
 import { OurStory } from "@/components/sections/OurStory";
 import { Revive } from "@/components/sections/Revive";
@@ -125,6 +126,8 @@ export default function Home() {
         <ExperiencePartners />
 
         <Revive />
+
+        <Faq />
       </main>
       <SiteFooter />
     </>
