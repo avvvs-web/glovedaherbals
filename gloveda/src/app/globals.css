@@ -1312,8 +1312,12 @@ html[data-header="hidden"]:not([data-nav="open"]) .shop-pill {
     }
     .sfilm .sfilm__chapter[data-place="tr"] {
       top: 14svh;
-      left: 63vw;
-      width: min(max(26rem, 20vw), 26vw);
+      left: 60vw;
+      width: min(max(28rem, 22vw), 30vw);
+    }
+    /* The heritage line runs longer since the 2026-12-05 copy review; a wider measure keeps it in the sky. */
+    .sfilm .sfilm__chapter[data-place="tr"] .sfilm__body {
+      max-width: 36ch;
     }
     /* Bottom centre: one row under the picture, words on the left and the action on the right. */
     .sfilm .sfilm__chapter[data-place="bc"] {

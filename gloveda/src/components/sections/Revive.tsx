@@ -37,8 +37,7 @@ export function Revive() {
           </h2>
           <p className="gx-lead">A {heritageYears()}-year-old Ayurvedic legacy, equipped with formulations, protocols and training.</p>
           <p className="gl-body">
-            Revive is expanding across Kerala and beyond. Partner with us to run a Revive clinic, or add a Revive treatment room to your existing salon, spa or Ayurveda
-            centre.
+            A chain of Ayur-Medi cosmetic clinics combining traditional Ayurvedic care with modern skin and hair treatments, operating as standalone clinics or within established premium Ayurvedic hospitals and treatment centres. Partner with us to run a Revive clinic, or add a Revive treatment room to your existing salon, spa or Ayurveda centre.
           </p>
         </Reveal>
 

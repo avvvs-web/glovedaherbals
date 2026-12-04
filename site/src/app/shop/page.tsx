@@ -8,7 +8,7 @@ import { StoreDown } from "@/components/shop/ProductCard";
 import { Icon } from "@/components/shop/ui/Icon";
 import { ProductRow } from "@/components/shop/ui/ProductRow";
 import { formatMoney, getCollectionProducts, getProducts } from "@/lib/shop/data";
-import { shopUrl, siteUrl } from "@/lib/site";
+import { shopUrl, siteUrl, heritageYears } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: "Shop Gloveda Herbals | Ayurvedic Skincare & Hair Care" },
@@ -16,11 +16,11 @@ export const metadata: Metadata = {
   alternates: { canonical: shopUrl("/") },
 };
 
-/** The brand's approved statements (client, 2026-11-22). */
+/** The brand's approved statements (client, 2026-11-22; wording updated in the Client copy review by Niyatha Kaloor, 2026-12-05 (Gloveda.docx)). */
 const PROMISES = [
   { title: "Formulated by doctors", body: "Every formula comes from Ayurvedic doctors." },
-  { title: "Made in house", body: "Small batches, made under our own roof." },
-  { title: "105 years of heritage", body: "From Arya Vaidya Vilasini Vaidya Sala, established in 1921." },
+  { title: "Made in house", body: "Crafted with care, under our own roof." },
+  { title: `${heritageYears()} years of heritage`, body: "From Arya Vaidya Vilasini Vaidya Sala, established in 1921." },
 ];
 const UNDER = 500;
 
@@ -49,7 +49,10 @@ export default async function ShopHome() {
             <h1 id="shop-title" className="gx-display">
               Everyday rituals for face, hair and body.
             </h1>
-            <p className="gx-lead">Formulated by Ayurvedic doctors. Made in small batches, under our own roof.</p>
+            <p className="gx-lead">
+              Formulated by our physicians. Rooted in 5,000 years of Ayurvedic knowledge. Refined over {heritageYears()} years by our doctors&rsquo; experience. Made
+              under our own roof.
+            </p>
             <div className="gx-hero__actions">
               <a className="gl-btn" href={shopUrl("/collections/all")}>
                 See the range
@@ -98,7 +101,7 @@ export default async function ShopHome() {
             <h2 id="concern-title" className="gx-display">
               Know what you want to care for?
             </h2>
-            <p className="gx-lead">Start there. Each list shows the products that speak to it, in Gloveda Herbals&rsquo; own words.</p>
+            <p className="gx-lead">Browse our products by what you would like to care for. Each list shows the products for it, with our own descriptions.</p>
           </Reveal>
           <Reveal className="gx-col-8" delay={0.08}>
             <ConcernLinks products={all} />

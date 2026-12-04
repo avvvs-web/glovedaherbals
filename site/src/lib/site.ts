@@ -44,3 +44,8 @@ export const social = [
   { name: "Facebook", url: "https://www.facebook.com/glovedaofficial" },
   { name: "YouTube", url: "https://www.youtube.com/@glovedaofficial" },
 ] as const;
+
+/** Arya Vaidya Vilasini Vaidya Sala was established in 1921; the years-of-heritage figure is counted from it. */
+export const FOUNDED = 1921;
+/** Years since the founding (105 in 2026), so the copy stays right each new year. */
+export const heritageYears = () => new Date().getFullYear() - FOUNDED;

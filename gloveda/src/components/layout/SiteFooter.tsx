@@ -103,7 +103,7 @@ export function SiteFooter() {
           ))}
         </ul>
         <p className="gl-small">
-          © {year} Gloveda Herbals. {COMPANY.name}, {COMPANY.registeredOffice}. Customer care:{" "}
+          © {year} Gloveda Herbals. {COMPANY.name}, {COMPANY.address}. Customer care:{" "}
           <a className="site-footer__cookies" href={`mailto:${COMPANY.email}`}>
             {COMPANY.email}
           </a>

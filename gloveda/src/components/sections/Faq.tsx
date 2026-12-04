@@ -17,11 +17,11 @@ const faqs: Faq[] = [
   },
   {
     q: "Who makes Gloveda products?",
-    a: "Every formula comes from Ayurvedic doctors. Every batch is small, and made under the Vaidya Sala's own roof.",
+    a: "Every formula comes from the Vaidya Sala's own Ayurvedic physicians, and is made under its own roof.",
   },
   {
     q: "What is the difference between Gloveda Herbals, Experience and Revive?",
-    a: "Gloveda Herbals sells Ayurvedic face, hair and body care for use at home. Gloveda Experience brings Ayurvedic treatments to five-star hotels, resorts and wellness destinations. Gloveda Revive runs doctor-led Ayur-Medi facials and hair and scalp therapies in its own clinics and partner centres.",
+    a: "Gloveda Herbals sells Ayurvedic face, hair and body care for use at home. Gloveda Experience is a chain of luxury Ayur-Medi cosmetic clinics in standalone destinations, five-star properties and high-end Ayurvedic resorts. Gloveda Revive is a chain of Ayur-Medi cosmetic clinics, run as standalone clinics or within premium Ayurvedic hospitals and treatment centres.",
   },
   {
     q: "Where are the Gloveda Revive clinics?",

@@ -1,27 +1,26 @@
 import { Reveal } from "@/components/motion/Reveal";
 
 /**
- * Our story, on the main page. Dates, names and the founding account are from the brand's own About page;
- * the closing entry uses the statements the client approved (doctor-formulated, made in house, small batch).
+ * Our story, on the main page. Dates and names are from the brand's own About page; the wording is from the
+ * Client copy review by Niyatha Kaloor, 2026-12-05 (Gloveda.docx).
  */
 const chapters = [
   {
     year: "1921",
     name: "Sri K. Neelakandan Vaidyar",
     role: "Founder",
-    body: "Arya Vaidya Vilasini Vaidya Sala is established in Kozhikode with the blessings of Sree Narayana Guru, as a pharmacy preparing and dispensing Ayurveda medicines.",
+    body: "With the blessings of Sree Narayana Guru, Arya Vaidya Vilasini Vaidya Sala is established in Kozhikode as a vaidyasala, preparing Ayurvedic medicines and treating patients.",
   },
   {
     year: "1960",
     name: "Sri K.N. Ramadas Vaidyar",
     role: "Successor",
-    body: "His son carries the practice forward, and becomes known in Kozhikode's literary circles for his satire.",
+    body: "His son, a gold medallist graduate of Kannur Ayurveda College, carried the practice forward while becoming known as a satirist in Kerala's socio-literary circles.",
   },
   {
     year: "Today",
     name: "Gloveda Herbals",
-    role: "Skincare and hair care",
-    body: "The same practice, made for everyday care. Formulated by doctors, in small batches, under our own roof.",
+    body: "Founded and led by the third and fourth generations, Gloveda Herbals brings the same practice to everyday skin and hair care.",
   },
 ];
 
@@ -32,9 +31,9 @@ export function OurStory() {
         <Reveal className="story__lead">
           <p className="story__name">Our story</p>
           <h2 id="our-story-title" className="story__title">
-            The Vaidyars who built a century
+            The Vaidyars who built a century of healing
           </h2>
-          <p className="story__intro">A lineage of healers, scholars and visionaries, rooted in the ancient science of Ayurveda.</p>
+          <p className="story__intro">The expertise of three generations of physicians and the trust of millions, rooted in the ancient science of Ayurveda.</p>
         </Reveal>
         <ol className="story__timeline" role="list">
           {chapters.map((c, i) => (
@@ -43,7 +42,7 @@ export function OurStory() {
                 <p className="story__year">{c.year}</p>
                 <div className="story__text">
                   <h3 className="story__person">{c.name}</h3>
-                  <p className="story__role">{c.role}</p>
+                  {"role" in c ? <p className="story__role">{c.role}</p> : null}
                   <p className="story__body">{c.body}</p>
                 </div>
               </Reveal>

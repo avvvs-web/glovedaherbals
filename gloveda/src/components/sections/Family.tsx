@@ -17,14 +17,14 @@ const houses = [
   {
     name: "Gloveda Experience",
     what: "For hotels, resorts and wellness properties",
-    text: "A century of Ayurvedic wisdom as a luxury sensory experience, tailored for five-star properties and wellness destinations.",
+    text: "A chain of luxury Ayur-Medi cosmetic clinics bringing over a century of Ayurvedic medical expertise to standalone destinations, five-star properties and high-end Ayurvedic resorts.",
     action: "Explore Gloveda Experience",
     href: EXPERIENCE_URL,
   },
   {
     name: "Gloveda Revive",
     what: "Ayurvedic skin and hair clinics",
-    text: "Doctor-led Ayur-Medi facials and hair and scalp therapies, in Revive clinics in Kozhikode and Kannur and in partner centres.",
+    text: "A chain of Ayur-Medi cosmetic clinics combining traditional Ayurvedic care with modern skin and hair treatments, operating as standalone clinics or within established premium Ayurvedic hospitals and treatment centres.",
     action: "Explore Gloveda Revive",
     href: reviveUrl("/"),
   },

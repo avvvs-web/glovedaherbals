@@ -20,7 +20,7 @@ export default async function ConcernsPage() {
           <h1 id="concerns-title" className="gx-display">
             Start with what you want to care for.
           </h1>
-          <p className="gx-lead">Each list shows the products whose own description speaks to that concern, in Gloveda Herbals&rsquo; words.</p>
+          <p className="gx-lead">Browse our products by what you would like to care for. Each list shows the products for it, with our own descriptions.</p>
         </header>
         {products ? <ConcernLinks products={products} /> : <StoreDown />}
       </div>
