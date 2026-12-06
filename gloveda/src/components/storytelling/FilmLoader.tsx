@@ -46,8 +46,8 @@ const MOTES = Array.from({ length: 16 }, (_, i) => ({ left: 8 + ((i * 53) % 84),
  * with the real share of the film that has loaded (never a timer). Gold dust drifts up around it, and
  * the rays turn slowly. When the film is ready the sun opens out and the page is underneath.
  *
- * It is in the server's HTML so the film is never seen half-loaded. Without JavaScript, and under
- * prefers-reduced-motion (where the film is a still picture), it is hidden by CSS and never holds the page.
+ * It is in the server's HTML so the film is never seen half-loaded. Without JavaScript it is hidden by CSS
+ * and never holds the page. Under prefers-reduced-motion it shows, but its sun, rays and dust hold still.
  */
 export function FilmLoader() {
   const load = useSyncExternalStore(filmLoad.subscribe, filmLoad.get, filmLoad.server);

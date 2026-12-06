@@ -197,10 +197,11 @@ button.site-footer__link {
   opacity: 1;
   transform: none;
 }
+/* Reduced motion: the block fades in place instead of rising. */
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] {
-    opacity: 1;
     transform: none;
+    transition: opacity var(--duration-reveal) var(--ease-enter) var(--reveal-delay, 0s);
   }
 }
 

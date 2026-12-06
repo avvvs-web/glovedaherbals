@@ -140,7 +140,10 @@ type Props = { chapters: Chapter[] };
  * clear of the sun, the products and the logo, with no panel or scrim over the picture. On narrow screens
  * the film sits on top and the text below it.
  * The film plays through to the gold keyline and logo.
- * Without JavaScript, or with reduced motion, the same content reads as a still page.
+ * The film plays on scroll on every device. Under prefers-reduced-motion (iPhone Reduce Motion, Windows
+ * animation effects off, some Android battery savers) only its text changes: chapters fade in place
+ * instead of sliding, and the idle sway in the dawn is left out. Without JavaScript the same content
+ * reads as a still page.
  */
 /** Any of these means the visitor is engaging with the page, so the whole film is worth fetching. */
 const EVENTS = ["scroll", "wheel", "touchstart", "pointerdown", "keydown"] as const;
@@ -223,10 +226,6 @@ export function ScrollFilm({ chapters }: Props) {
   useEffect(() => {
     const box = film.current;
     if (!box) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      filmLoad.set(1); // the still frame is enough, and there is nothing for the loader to wait for
-      return;
-    }
     let cancelled = false;
     // Native 1080p frames wherever the film is drawn wider than 1280 device pixels; 720p below that.
     // (On upright screens the film is as tall as the screen, so far wider than it.)
@@ -291,7 +290,9 @@ export function ScrollFilm({ chapters }: Props) {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Both settings play the film; reduced motion changes only how the text arrives (see below).
+      mm.add({ reduce: "(prefers-reduced-motion: reduce)", motion: "(prefers-reduced-motion: no-preference)" }, (context) => {
+        const reduced = Boolean(context.conditions?.reduce);
         const el = root.current;
         if (!el) return;
         el.dataset.mode = "scrub"; // the tall scroll track and the pinned stage exist only now
@@ -339,7 +340,7 @@ export function ScrollFilm({ chapters }: Props) {
             draw();
           }
         };
-        gsap.ticker.add(idle);
+        if (!reduced) gsap.ticker.add(idle);
         // Upright screens: the shadow at the foot arrives with the first chapter that rests there.
         tl.fromTo(film.current, { "--foot": 0 }, { "--foot": 1, duration: 0.25 }, uAt(110));
         tl.fromTo(".sfilm__progress", { scaleX: 0 }, { scaleX: 1, duration: TOTAL }, 0);
@@ -347,8 +348,10 @@ export function ScrollFilm({ chapters }: Props) {
           const sel = `[data-chapter="${ch.id}"]`;
           const start = uAt(ch.from);
           const end = ch.to === "end" ? null : uAt(ch.to);
-          if (i > 0) tl.fromTo(sel, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: FADE, ease: "power1.out" }, start);
-          if (end !== null) tl.to(sel, { autoAlpha: 0, y: -18, duration: FADE, ease: "power1.in" }, end - FADE);
+          // Chapters rise in and lift out; under reduced motion they fade in place.
+          const shift = reduced ? 0 : 18;
+          if (i > 0) tl.fromTo(sel, { autoAlpha: 0, y: shift }, { autoAlpha: 1, y: 0, duration: FADE, ease: "power1.out" }, start);
+          if (end !== null) tl.to(sel, { autoAlpha: 0, y: -shift, duration: FADE, ease: "power1.in" }, end - FADE);
         });
         tl.set({}, {}, TOTAL);
         ScrollTrigger.refresh();

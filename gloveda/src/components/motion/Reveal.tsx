@@ -22,7 +22,7 @@ const watch = (el: HTMLElement) => {
 /**
  * A single, quiet entrance for a block as it scrolls into view: it fades up 16px once and then stays.
  * Plain CSS (see [data-reveal] in styles/extras.css), so it adds no animation library to the page.
- * Under prefers-reduced-motion the block simply appears; without JavaScript it is visible from the start.
+ * Under prefers-reduced-motion the block fades in place, without rising; without JavaScript it is visible from the start.
  */
 export function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);

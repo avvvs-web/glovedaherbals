@@ -10,7 +10,7 @@ import { useEffect } from "react";
  *
  * It is applied here, in one place, to the blocks pages are already made of, so no page has to opt in.
  * Blocks are only ever hidden by this script, so without JavaScript everything is simply visible; under
- * prefers-reduced-motion nothing is hidden or moved. The scroll film, the navigation, dialogs and blocks
+ * prefers-reduced-motion blocks only fade in place (see [data-ease] in globals.css). The scroll film, the navigation, dialogs and blocks
  * that already animate themselves are left alone.
  */
 const BLOCKS = "main .gl-container > *, .site-footer .gl-container > *";
@@ -20,7 +20,6 @@ const GRIDS = ".gx-tiles, .gx-list, .gx-recent__list, .gx-help__topics, .gx-help
 export function EaseIn() {
   const path = usePathname();
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const items: HTMLElement[] = [];
     const add = (el: Element) => {
       if (!(el instanceof HTMLElement) || el.matches(SKIP) || el.querySelector("[data-reveal]") || el.dataset.ease) return;

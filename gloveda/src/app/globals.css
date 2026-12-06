@@ -511,11 +511,9 @@ html[data-header="hidden"]:not([data-nav="open"]) .shop-pill {
 }
 
 /* ---------- The opening loader: the film's paper-cut sun, rising behind paper hills as the film arrives ---------- */
-/* The page is held still only while the loader is actually on screen (it is not, under reduced motion). */
-@media (prefers-reduced-motion: no-preference) {
-  html[data-loading="true"] {
-    overflow: hidden;
-  }
+/* The page is held still while the loader is on screen. */
+html[data-loading="true"] {
+  overflow: hidden;
 }
 .floader {
   --rise: 0; /* 0 to 1: the share of the film that has loaded */
@@ -667,10 +665,13 @@ html[data-header="hidden"]:not([data-nav="open"]) .shop-pill {
     transform: scale(1.06);
   }
 }
-/* Reduced motion: the film is a still picture, so there is nothing to wait for. */
+/* Reduced motion: the film still plays, so the loader still shows its progress, but its sun, rays and
+   dust hold still (the 16-second let-go on the loader itself is kept). */
 @media (prefers-reduced-motion: reduce) {
-  .floader {
-    display: none;
+  .floader__glow,
+  .floader__rays,
+  .floader__mote {
+    animation: none;
   }
 }
 
@@ -681,6 +682,15 @@ html[data-header="hidden"]:not([data-nav="open"]) .shop-pill {
 [data-ease="wait"] {
   opacity: 0;
   transform: translateY(18px);
+}
+/* Reduced motion: blocks fade in place instead of rising. */
+@media (prefers-reduced-motion: reduce) {
+  [data-ease] {
+    transition: opacity 0.6s var(--ease-enter);
+  }
+  [data-ease="wait"] {
+    transform: none;
+  }
 }
 
 /* ---------- Buttons, centred by eye ----------
@@ -1154,9 +1164,9 @@ html[data-header="hidden"]:not([data-nav="open"]) .shop-pill {
   }
 }
 
-/* The scroll story proper: only where scripts run and motion is welcome. Everything in this block
-   layers over the still page above. */
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+/* The scroll story proper: wherever scripts run, whatever the motion setting (the film is driven by the
+   visitor's own scrolling). Everything in this block layers over the still page above. */
+@media (scripting: enabled) {
   .sfilm {
     height: 1010svh; /* 9.1 screens of story plus the pinned screen itself */
   }
