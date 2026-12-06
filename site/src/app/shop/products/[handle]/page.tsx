@@ -15,7 +15,7 @@ import { Icon } from "@/components/shop/ui/Icon";
 import { ProductRow } from "@/components/shop/ui/ProductRow";
 import { Stars } from "@/components/shop/ui/Stars";
 import { concerns, matchConcern } from "@/lib/shop/concerns";
-import { formatMoney, getCollectionProducts, getProduct, getProducts, type ShopProduct } from "@/lib/shop/data";
+import { formatMoney, getCollectionProducts, getGiftWrap, getProduct, getProducts, type ShopProduct } from "@/lib/shop/data";
 import { describe } from "@/lib/shop/describe";
 import { getProductReviews } from "@/lib/shop/reviews";
 import { abs, breadcrumbs, JsonLd, ORG_ID, clip } from "@/lib/seo";
@@ -90,7 +90,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/products/
       </section>
     );
   const variant = product.variants.find((v) => v.available) ?? product.variants[0];
-  const [place, all, reviews] = await Promise.all([placeOf(product), getProducts(), getProductReviews(product.id)]);
+  const [place, all, reviews, giftWrap] = await Promise.all([placeOf(product), getProducts(), getProductReviews(product.id), getGiftWrap()]);
   const rating = reviews.rating;
   const reviewsLabel = rating ? `${rating.count} ${rating.count === 1 ? "review" : "reviews"}` : "";
   const d = describe(product.description);
@@ -183,7 +183,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/products/
               </li>
             ))}
           </ul>
-          <GiftWrapCard />
+          <GiftWrapCard priceText={giftWrap ? formatMoney(giftWrap.price) : null} />
           {product.available && place.others.length ? (
             <CompleteRitual current={toItem(product)} others={place.others.map(toItem)} range={place.range?.name ?? "the range"} currency={process.env.SHOPIFY_CURRENCY ?? "INR"} />
           ) : null}

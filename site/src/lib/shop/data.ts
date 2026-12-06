@@ -143,7 +143,23 @@ async function get<T>(path: string): Promise<T | null> {
 /** Every product, or null when the store cannot be reached (pages show an explicit error state). */
 export async function getProducts(): Promise<ShopProduct[] | null> {
   const data = await get<{ products: RawProduct[] }>("/products.json?limit=250");
-  return data ? data.products.map(toProduct) : null;
+  return data ? data.products.filter(listed).map(toProduct) : null;
+}
+
+/**
+ * Gift wrapping (client, 2026-12-06: ₹30) is a product in Shopify with this handle, so that GoKwik's
+ * checkout can charge for it. It is an add-on in the bag, never a product in its own right: it is left
+ * out of every list, page, search and sitemap here.
+ */
+const GIFT_WRAP_HANDLE = "gift-wrapping";
+const listed = (p: RawProduct) => p.handle !== GIFT_WRAP_HANDLE;
+
+/** The gift wrapping add-on with its live price, or null when the store has none (the bag then offers none). */
+export async function getGiftWrap(): Promise<ShopVariant | null> {
+  const data = await get<{ products: RawProduct[] }>("/products.json?limit=250");
+  const raw = data?.products.find((p) => !listed(p));
+  const v = raw ? toProduct(raw).variants[0] : undefined;
+  return v && v.available ? v : null;
 }
 
 export async function getProduct(handle: string): Promise<ShopProduct | null | undefined> {
@@ -174,7 +190,7 @@ const RANGE_PHOTOS: Record<string, string> = {
 export async function getCollectionProducts(handle: string): Promise<ShopProduct[] | null> {
   if (handle === "all") return getProducts();
   const data = await get<{ products: RawProduct[] }>(`/collections/${encodeURIComponent(handle)}/products.json?limit=250`);
-  return data ? data.products.map(toProduct) : null;
+  return data ? data.products.filter(listed).map(toProduct) : null;
 }
 
 export const formatMoney = (amount: number) =>

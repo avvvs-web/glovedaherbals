@@ -395,3 +395,38 @@ main.not-found {
 .gx-pdp__trust + .gx-giftwrap {
   margin-top: 0;
 }
+
+/* ---------- Gift wrapping in the bag ---------- */
+.cart__gift {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.cart__gift input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.15rem;
+  accent-color: var(--color-wine, currentColor);
+}
+.cart__gift svg {
+  color: var(--color-gold);
+}
+.cart__gift > span:last-child {
+  display: grid;
+  gap: var(--space-1);
+}
+.cart__giftTitle {
+  color: var(--color-heading);
+}
+.cart__gift .gl-small {
+  margin: 0;
+}
+.cart__gift:has(input:focus-visible) {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}

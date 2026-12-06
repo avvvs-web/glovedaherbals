@@ -82,6 +82,8 @@ type Props = {
   checkoutBase: string;
   shopOrigin: string;
   currency: string;
+  /** The gift wrapping add-on from Shopify (see getGiftWrap), or null when the store offers none. */
+  giftWrap?: { id: number; price: number; priceText: string } | null;
   children: ReactNode;
 };
 
@@ -90,6 +92,7 @@ export function CartProvider({
   checkoutBase,
   shopOrigin,
   currency,
+  giftWrap = null,
   children,
 }: Props) {
   const raw = useSyncExternalStore(subscribe, read, () => EMPTY);
@@ -177,8 +180,13 @@ export function CartProvider({
     [currency],
   );
   const buyable = entries.filter((e) => e.v.available);
+  const [wrapped, setWrapped] = useState(false);
+  // Gift wrapping travels to GoKwik's checkout as its own Shopify product, so it is sent with the bag's items.
+  const wrap = wrapped && giftWrap && buyable.length ? giftWrap : null;
+  const wrapItem = wrap ? [`${wrap.id}:1`] : [];
+  const total = subtotal + (wrap?.price ?? 0);
   // The shop's own /checkout address, which hands the bag to the store's checkout.
-  const checkout = `${checkoutBase}?items=${buyable.map((e) => `${e.v.id}:${e.qty}`).join(",")}`;
+  const checkout = `${checkoutBase}?items=${[...buyable.map((e) => `${e.v.id}:${e.qty}`), ...wrapItem].join(",")}`;
   const ctx: Ctx = { lines, count, add, addMany, set, open };
 
   useEffect(() => {
@@ -300,9 +308,21 @@ export function CartProvider({
                       </ProgressLine>
                     </div>
                   ) : null}
+                  {giftWrap && buyable.length ? (
+                    <label className="cart__gift">
+                      <input type="checkbox" checked={wrapped} onChange={(e) => setWrapped(e.target.checked)} />
+                      <Icon name="gift" size={22} />
+                      <span>
+                        <span className="cart__giftTitle">
+                          Add gift wrapping <Price>{giftWrap.priceText}</Price>
+                        </span>
+                        <span className="gl-small">Your order will be gift wrapped.</span>
+                      </span>
+                    </label>
+                  ) : null}
                   <p className="cart__subtotal" data-price>
                     <span>Subtotal</span>
-                    <span>{money.format(subtotal)}</span>
+                    <span>{money.format(total)}</span>
                   </p>
                   <p className="gl-small">
                     Shipping and taxes are worked out at checkout.
@@ -312,7 +332,13 @@ export function CartProvider({
                       className="gl-btn gl-btn--block"
                       href={checkout}
                       data-buy
-                      onClick={() => track("begin_checkout", buyable.map((e) => item(e.v, e.qty)), currency)}
+                      onClick={() =>
+                        track(
+                          "begin_checkout",
+                          [...buyable.map((e) => item(e.v, e.qty)), ...(wrap ? [{ item_id: String(wrap.id), item_name: "Gift wrapping", price: wrap.price, quantity: 1 }] : [])],
+                          currency,
+                        )
+                      }
                     >
                       Check out
                     </a>
