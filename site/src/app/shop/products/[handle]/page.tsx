@@ -20,6 +20,7 @@ import { describe } from "@/lib/shop/describe";
 import { getProductReviews } from "@/lib/shop/reviews";
 import { abs, breadcrumbs, JsonLd, ORG_ID, clip } from "@/lib/seo";
 import { collections, shopUrl } from "@/lib/site";
+import { GiftWrapCard } from "@/components/shop/GiftWrapCard";
 
 /** The approved brand statements, and nothing else: no delivery, returns or results promises are made here. */
 const TRUST = [
@@ -182,6 +183,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/products/
               </li>
             ))}
           </ul>
+          <GiftWrapCard />
           {product.available && place.others.length ? (
             <CompleteRitual current={toItem(product)} others={place.others.map(toItem)} range={place.range?.name ?? "the range"} currency={process.env.SHOPIFY_CURRENCY ?? "INR"} />
           ) : null}

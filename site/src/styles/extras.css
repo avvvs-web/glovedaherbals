@@ -361,3 +361,37 @@ main.not-found {
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+
+/* ---------- Gift wrapping card (product pages, under the trust list) ---------- */
+.gx-giftwrap {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
+  align-items: start;
+  max-width: 30rem;
+  margin-top: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+.gx-giftwrap__icon {
+  color: var(--color-gold);
+}
+.gx-giftwrap__text {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+.gx-giftwrap__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  color: var(--color-heading);
+}
+.gx-giftwrap .gl-small {
+  margin: 0;
+}
+.gx-pdp__trust + .gx-giftwrap {
+  margin-top: 0;
+}

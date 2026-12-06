@@ -15,6 +15,7 @@ const paths = {
   chevron: "M7 10l5 5 5-5",
   menu: "M4.500 8.500h15M4.500 15.500h15",
   orders: "M6 4.500h12v15l-3-1.800-3 1.800-3-1.800-3 1.800v-15ZM9 9h6M9 12.500h6",
+  gift: "M4.500 9h15v3.500h-15V9ZM5.500 12.500v7h13v-7M12 9v10.500M12 9c-1.200-2.800-5-3.600-5-1.500C7 9 10.500 9 12 9Zm0 0c1.200-2.800 5-3.600 5-1.500C17 9 13.500 9 12 9Z",
 } as const;
 export type IconName = keyof typeof paths;
 
