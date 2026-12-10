@@ -140,10 +140,56 @@ async function get<T>(path: string): Promise<T | null> {
   }
 }
 
+/**
+ * Stock for each variant, from the Storefront API for buyers in India. products.json answers by where
+ * the request comes from, and Shopify has told servers outside India (Vercel's build machines, for one)
+ * that nothing is for sale (2026-12-08: the whole live shop showed "Sold out"). The Storefront API
+ * names the country instead. Null when it is not configured or fails: products.json then decides.
+ */
+async function indiaStock(): Promise<Map<number, boolean> | null> {
+  const domain = process.env.SHOPIFY_STORE_DOMAIN;
+  const token = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN;
+  const version = process.env.SHOPIFY_STOREFRONT_API_VERSION;
+  if (!domain || !token || !version) return null;
+  const query = `query Stock @inContext(country: IN) {
+    products(first: 250) { nodes { variants(first: 100) { nodes { id availableForSale } } } }
+  }`;
+  try {
+    const res = await fetch(`https://${domain}/api/${version}/graphql.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Shopify-Storefront-Access-Token": token },
+      body: JSON.stringify({ query }),
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) throw new Error(`Storefront API ${res.status}`);
+    const json = (await res.json()) as { data?: { products: { nodes: { variants: { nodes: { id: string; availableForSale: boolean }[] } }[] } } };
+    if (!json.data) throw new Error("Storefront API returned no data");
+    const stock = new Map<number, boolean>();
+    for (const p of json.data.products.nodes)
+      for (const v of p.variants.nodes) stock.set(Number(v.id.split("/").pop()), v.availableForSale);
+    return stock;
+  } catch (err) {
+    console.error("[shop] stock lookup failed:", err);
+    return null;
+  }
+}
+
+/** Raw products with each variant's stock taken from indiaStock where it knows the variant. */
+async function withStock(products: RawProduct[]): Promise<RawProduct[]> {
+  const stock = await indiaStock();
+  if (!stock) return products;
+  return products.map((p) => ({ ...p, variants: p.variants.map((v) => ({ ...v, available: stock.get(v.id) ?? v.available })) }));
+}
+
+async function getRaw(path: string): Promise<RawProduct[] | null> {
+  const data = await get<{ products: RawProduct[] }>(path);
+  return data ? withStock(data.products) : null;
+}
+
 /** Every product, or null when the store cannot be reached (pages show an explicit error state). */
 export async function getProducts(): Promise<ShopProduct[] | null> {
-  const data = await get<{ products: RawProduct[] }>("/products.json?limit=250");
-  return data ? data.products.filter(listed).map(toProduct) : null;
+  const products = await getRaw("/products.json?limit=250");
+  return products ? products.filter(listed).map(toProduct) : null;
 }
 
 /**
@@ -156,8 +202,8 @@ const listed = (p: RawProduct) => p.handle !== GIFT_WRAP_HANDLE;
 
 /** The gift wrapping add-on with its live price, or null when the store has none (the bag then offers none). */
 export async function getGiftWrap(): Promise<ShopVariant | null> {
-  const data = await get<{ products: RawProduct[] }>("/products.json?limit=250");
-  const raw = data?.products.find((p) => !listed(p));
+  const products = await getRaw("/products.json?limit=250");
+  const raw = products?.find((p) => !listed(p));
   const v = raw ? toProduct(raw).variants[0] : undefined;
   return v && v.available ? v : null;
 }
@@ -189,8 +235,8 @@ const RANGE_PHOTOS: Record<string, string> = {
 /** Products in a collection, in the store's own order. "all" is the whole catalogue. */
 export async function getCollectionProducts(handle: string): Promise<ShopProduct[] | null> {
   if (handle === "all") return getProducts();
-  const data = await get<{ products: RawProduct[] }>(`/collections/${encodeURIComponent(handle)}/products.json?limit=250`);
-  return data ? data.products.filter(listed).map(toProduct) : null;
+  const products = await getRaw(`/collections/${encodeURIComponent(handle)}/products.json?limit=250`);
+  return products ? products.filter(listed).map(toProduct) : null;
 }
 
 export const formatMoney = (amount: number) =>
