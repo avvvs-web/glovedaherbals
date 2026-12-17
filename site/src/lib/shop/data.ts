@@ -10,6 +10,7 @@ const STORE = (process.env.SHOPIFY_PUBLIC_STORE_URL ?? "https://glovedaherbals.c
 /** The store sells in Indian rupees (prices on the live storefront are shown as "Rs."). */
 const CURRENCY = process.env.SHOPIFY_CURRENCY ?? "INR";
 
+export type Emphasis = { text: string; italic?: boolean };
 export type ShopImage = { src: string; width: number; height: number };
 export type ShopVariant = { id: number; title: string; price: number; compareAtPrice: number | null; available: boolean };
 export type ShopProduct = {
@@ -18,6 +19,8 @@ export type ShopProduct = {
   title: string;
   /** Plain-text paragraphs from the store's product description. */
   description: string[];
+  /** Phrases the store's description sets in bold or italics, so pages can keep that formatting. */
+  emphasis: Emphasis[];
   tags: string[];
   images: ShopImage[];
   variants: ShopVariant[];
@@ -61,6 +64,20 @@ function paragraphs(html: string | null): string[] {
     // The store's HTML sometimes runs two sentences together ("Ayurveda.Gloveda"); restore the space.
     .map((l) => l.replace(/\s+/g, " ").replace(/([a-z])\.([A-Z])/g, "$1. $2").trim())
     .filter(Boolean);
+}
+
+/**
+ * The bold and italic phrases of a description (<strong>/<b>, <em>/<i>), as plain text. The text itself
+ * goes through paragraphs() like the rest of the description, so the phrases match what pages show.
+ */
+function emphasis(html: string | null): Emphasis[] {
+  if (!html) return [];
+  const out: Emphasis[] = [];
+  for (const m of html.matchAll(/<(strong|b|em|i)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const text = paragraphs(m[2]).join(" ").trim();
+    if (text.length >= 3 && !out.some((e) => e.text === text)) out.push({ text, ...(/^(em|i)$/i.test(m[1]) ? { italic: true } : {}) });
+  }
+  return out;
 }
 
 /**
@@ -121,6 +138,7 @@ const toProduct = (p: RawProduct): ShopProduct => {
     handle: p.handle,
     title: p.title,
     description: approved(p.handle, paragraphs(p.body_html)),
+    emphasis: emphasis(p.body_html),
     tags: p.tags.map(decode),
     images: p.images.map((i) => ({ src: i.src, width: i.width, height: i.height })),
     variants,

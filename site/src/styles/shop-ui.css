@@ -2348,3 +2348,20 @@ html[data-header="hidden"] .gx-rtabs[data-stuck="true"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* Bold and italic phrases from the store's product descriptions. Marcellus has one weight and no italic,
+   and the site turns off synthesized faces elsewhere; here they are allowed, with the heading colour,
+   so the emphasis written in Shopify shows on the page. */
+.gx-rich {
+  font-synthesis: weight style;
+  color: var(--color-heading);
+}
+strong.gx-rich {
+  font-weight: 700;
+}
+em.gx-rich {
+  font-style: italic;
+}
+.gx-pdp__aboutHead {
+  margin: var(--space-3) 0 0;
+}

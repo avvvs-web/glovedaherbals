@@ -4,6 +4,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { CompleteRitual, type RitualItem } from "@/components/shop/CompleteRitual";
 import { BuyBar } from "@/components/shop/pdp/BuyBar";
 import { BuyNow, NotifyMe, ViewItem } from "@/components/shop/pdp/BuyNow";
+import { Rich } from "@/components/shop/pdp/Rich";
 import { ReadMore } from "@/components/shop/pdp/ReadMore";
 import { Reviews } from "@/components/shop/pdp/Reviews";
 import { RecentlyViewed } from "@/components/shop/pdp/RecentlyViewed";
@@ -31,14 +32,15 @@ const TRUST = [
 ];
 
 /**
- * Where this product sits in the store: its range (Face, Hair or Body Care, or the sets), and other
+ * Where this product sits in the store: its range (Face, Hair or Body Care, the rituals or the sets), and other
  * products from the same range in the store's own order. Sets are not offered more products: they
  * already contain several. Nothing is paired by hand.
  */
 async function placeOf(product: ShopProduct): Promise<{ range: { name: string; href: string } | null; others: ShopProduct[] }> {
-  const [combos, ...ranges] = await Promise.all([getCollectionProducts("gloveda-combo"), ...collections.map((c) => getCollectionProducts(c.path.split("/").pop() as string))]);
-  const comboIds = new Set((combos ?? []).map((p) => p.id));
-  if (comboIds.has(product.id)) return { range: { name: "Sets", href: shopUrl("/collections/gloveda-combo") }, others: [] };
+  const [combos, rituals, ...ranges] = await Promise.all([getCollectionProducts("gloveda-combo"), getCollectionProducts("rituals"), ...collections.map((c) => getCollectionProducts(c.path.split("/").pop() as string))]);
+  if (rituals?.some((p) => p.id === product.id)) return { range: { name: "Rituals", href: shopUrl("/rituals") }, others: [] };
+  const comboIds = new Set([...(combos ?? []), ...(rituals ?? [])].map((p) => p.id));
+  if (combos?.some((p) => p.id === product.id)) return { range: { name: "Sets and gifting", href: shopUrl("/collections/gloveda-combo") }, others: [] };
   for (let i = 0; i < ranges.length; i++) {
     const list = ranges[i];
     if (!list?.some((p) => p.id === product.id)) continue;
@@ -160,7 +162,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/products/
               {product.available ? "In stock" : "Sold out"}
             </span>
           </p>
-          {d.about ? <ReadMore text={d.about} /> : null}
+          {d.aboutParagraphs.length ? <ReadMore paragraphs={d.aboutParagraphs} marks={product.emphasis} /> : null}
           <div className="gx-pdp__buy" id="pdp-buy">
             <AddButton variantId={variant.id} available={product.available} title={product.title} />
             <Heart handle={product.handle} title={product.title} />
@@ -222,7 +224,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/products/
                         <span className="gx-pdp__num" aria-hidden="true">
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                        <span>{h}</span>
+                        <span><Rich text={h} marks={product.emphasis} /></span>
                       </Reveal>
                     </li>
                   ))}
@@ -233,7 +235,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/products/
                   {d.helps.length ? <h3 className="gx-label">Made for</h3> : null}
                   <ul role="list">
                     {d.madeFor.map((m) => (
-                      <li key={m}>{m}</li>
+                      <li key={m}><Rich text={m} marks={product.emphasis} /></li>
                     ))}
                   </ul>
                 </Reveal>
@@ -259,15 +261,15 @@ export default async function ProductPage({ params }: PageProps<"/shop/products/
             ) : null}
             {d.works.length ? (
               <Reveal className="gx-col-6 gx-stack gx-pdp__set" delay={0.08}>
-                <p className="gx-label">Step by step</p>
+                <p className="gx-label">{d.worksKind === "set" ? `${d.works.filter((w) => w.label).length} products` : "Step by step"}</p>
                 <h2 id={contents.length ? undefined : "set-title"} className="gx-title">
-                  How it works together
+                  {d.worksKind === "set" ? "In this set" : "How it works together"}
                 </h2>
                 <dl className="gx-pdp__works">
                   {d.works.map((w) => (
                     <div key={w.label ?? w.text}>
                       {w.label ? <dt>{w.label}</dt> : null}
-                      <dd>{w.text}</dd>
+                      <dd><Rich text={w.text} marks={product.emphasis} /></dd>
                     </div>
                   ))}
                 </dl>
@@ -293,7 +295,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/products/
                     <span className="gx-pdp__stepNum" aria-hidden="true">
                       {i + 1}
                     </span>
-                    <p>{s}</p>
+                    <p><Rich text={s} marks={product.emphasis} /></p>
                   </Reveal>
                 </li>
               ))}

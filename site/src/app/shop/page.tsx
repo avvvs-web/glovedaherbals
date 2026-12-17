@@ -25,7 +25,7 @@ const PROMISES = [
 const UNDER = 500;
 
 export default async function ShopHome() {
-  const [all, best, combos] = await Promise.all([getProducts(), getCollectionProducts("best-sellers"), getCollectionProducts("gloveda-combo")]);
+  const [all, best, combos, rituals] = await Promise.all([getProducts(), getCollectionProducts("best-sellers"), getCollectionProducts("gloveda-combo"), getCollectionProducts("rituals")]);
   if (!all)
     return (
       <section className="gl-section shop-page">
@@ -34,10 +34,11 @@ export default async function ShopHome() {
         </div>
       </section>
     );
-  const comboIds = new Set((combos ?? []).map((p) => p.id));
+  // Sets and gifting and the rituals are both several products in one; neither counts as an affordable single.
+  const comboIds = new Set([...(combos ?? []), ...(rituals ?? [])].map((p) => p.id));
   const heroProducts = (best?.length ? best : all).filter((p) => p.available).slice(0, 4);
   const affordable = all.filter((p) => p.available && p.price < UNDER && !comboIds.has(p.id)).sort((a, b) => a.price - b.price);
-  const ritualImage = combos?.[0]?.images[0];
+  const ritualImage = (rituals?.[0] ?? combos?.[0])?.images[0];
 
   return (
     <>

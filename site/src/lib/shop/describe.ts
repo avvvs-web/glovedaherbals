@@ -12,11 +12,15 @@ export type Described = {
   lede?: string;
   /** Everything that is not one of the parts below, as a single paragraph. */
   about: string;
+  /** The same text in the store's own paragraphs, for the page. */
+  aboutParagraphs: { text: string; heading?: boolean }[];
   helps: string[];
   madeFor: string[];
   steps: string[];
   included: string[];
   works: { label?: string; text: string }[];
+  /** "set" when works came from an "In this set" heading (each product with what it does), not "Why it works". */
+  worksKind?: "set";
   /** A short closing line, when the description ends with one. */
   closing?: string;
 };
@@ -28,6 +32,7 @@ const HEADS: [Part, RegExp][] = [
   ["steps", /^(how to use|directions? for use|how it works)\s*:?\s*/i],
   ["included", /^what.s included\s*:?\s*/i],
   ["works", /^why it works\s*:?\s*/i],
+  ["works", /^in this set(\s*\(\d+\))?\s*:?\s*/i],
 ];
 /** Words that mark a line as an instruction, so a closing line after the directions is not read as a step. */
 const INSTRUCTION = /\b(apply|use|wash|rinse|massage|take|leave|follow|pump|squeeze|rub|repeat|add|relax|cleanse|exfoliate|warm|moisturi[sz]e)\b|→|:/i;
@@ -60,6 +65,9 @@ export function sentenceCase(line: string): string {
     .join("");
 }
 
+/** A short line with no closing punctuation, written as a heading in the store's description. */
+const isSubheading = (line: string) => line.length <= 40 && !/[.!?:…,;]$/.test(line) && !line.includes(" + ");
+
 export function describe(description: string[]): Described {
   // The store's HTML sometimes runs a heading into its text ("How to Use:Day: …MoisturiserNight: …") and
   // lists several points on one line with ticks; give each its own line.
@@ -73,7 +81,7 @@ export function describe(description: string[]): Described {
     .map((l) => l.replace(/[{}]/g, "").replace(/\s+/g, " ").replace(/\s*\.(?=[A-Z])/g, ". ").replace(/\s+\./g, ".").trim())
     .filter(Boolean);
 
-  const out: Described = { about: "", helps: [], madeFor: [], steps: [], included: [], works: [] };
+  const out: Described = { about: "", aboutParagraphs: [], helps: [], madeFor: [], steps: [], included: [], works: [] };
   const about: string[] = [];
   let part: Part | null = null;
   let headed = false;
@@ -89,6 +97,7 @@ export function describe(description: string[]): Described {
     const head = HEADS.find(([, re]) => re.test(line));
     if (head) {
       part = head[0];
+      if (/^in this set/i.test(line)) out.worksKind = "set";
       headed = true;
       line = line.replace(head[1], "").trim();
       if (!line) continue;
@@ -138,6 +147,11 @@ export function describe(description: string[]): Described {
   }
   // Steps with labels and no text are incomplete; leave them out rather than show a bare label.
   out.works = out.works.filter((w) => w.text);
+  // A short line with no full stop is one of the store's own subheadings ("Gift options"); the page shows
+  // it as one, so it keeps its wording as written. The single About paragraph still reads as sentences.
+  out.aboutParagraphs = about.map((l, i) =>
+    isSubheading(l) && (about[i + 1]?.length ?? 0) > 40 && !(i > 0 && isSubheading(about[i - 1])) ? { text: l, heading: true } : { text: stop(l) },
+  );
   out.about = about.map(stop).join(" ");
   return out;
 }

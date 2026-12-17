@@ -18,6 +18,7 @@ export async function SiteHeader({ actions }: { actions?: ReactNode }) {
   // One short menu, and every line of it but two leads into the store.
   const concern = { name: "By concern", href: shopUrl("/concerns") };
   const sets = { name: "Sets and gifting", href: shopUrl("/collections/gloveda-combo") };
+  const rituals = { name: "Rituals", href: shopUrl("/rituals") };
   const story = { name: "Our story", href: siteUrl("/#our-story") };
   // Home is the parent site, gloveda.co; the mark in the centre stays the way to the shop's own home.
   const home = { name: "Home", href: siteUrl("/") };
@@ -42,7 +43,7 @@ export async function SiteHeader({ actions }: { actions?: ReactNode }) {
           ...(byConcern ? [concern] : []),
           { name: "Best sellers", href: shopUrl("/collections/best-sellers") },
           sets,
-          { name: "Rituals", href: shopUrl("/rituals") },
+          rituals,
           { name: "All products", href: shopUrl("/collections/all") },
         ],
       },
@@ -69,7 +70,7 @@ export async function SiteHeader({ actions }: { actions?: ReactNode }) {
         <nav aria-label="Main">
           <SiteNav
             panel={panel}
-            links={[home, ...(byConcern ? [concern] : []), sets, story]}
+            links={[home, ...(byConcern ? [concern] : []), rituals, sets, story]}
             search={search}
             searchAction={shopUrl("/search")}
             shortcuts={[...collections.map((c) => ({ name: c.name, href: shopUrl(c.path) })), ...(byConcern ? [concern] : [])]}

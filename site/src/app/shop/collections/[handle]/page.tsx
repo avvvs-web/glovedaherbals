@@ -41,11 +41,11 @@ const sorted = (products: ShopProduct[], sort: Sort) => {
 
 /**
  * "All products" is not one long grid: it is the range laid out by family (Face, Hair, Body, then
- * Sets), each with its own heading, with a row of tabs that docks at the top and marks the range on screen. A product is listed
+ * Rituals and Sets), each with its own heading, with a row of tabs that docks at the top and marks the range on screen. A product is listed
  * once, under its first family.
  */
 async function WholeRange() {
-  const groups = [...collections.map((c) => ({ name: c.name, handle: c.path.split("/").pop() as string })), { name: "Sets and gifting", handle: "gloveda-combo" }];
+  const groups = [...collections.map((c) => ({ name: c.name, handle: c.path.split("/").pop() as string })), { name: "Rituals", handle: "rituals" }, { name: "Sets and gifting", handle: "gloveda-combo" }];
   const [all, ...lists] = await Promise.all([getProducts_(), ...groups.map((g) => getCollectionProducts(g.handle))]);
   if (!all) return <StoreDown />;
   const seen = new Set<number>();

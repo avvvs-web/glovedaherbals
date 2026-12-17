@@ -30,7 +30,7 @@ export default async function ConcernPage({ params }: PageProps<"/shop/concerns/
   const { slug } = await params;
   const concern = concernBySlug(slug);
   if (!concern) notFound();
-  const [products, combos] = await Promise.all([getProducts(), getCollectionProducts("gloveda-combo")]);
+  const [products, combos, rituals] = await Promise.all([getProducts(), getCollectionProducts("gloveda-combo"), getCollectionProducts("rituals")]);
   if (!products)
     return (
       <section className="gl-section shop-page">
@@ -39,7 +39,7 @@ export default async function ConcernPage({ params }: PageProps<"/shop/concerns/
         </div>
       </section>
     );
-  const comboIds = new Set((combos ?? []).map((p) => p.id));
+  const comboIds = new Set([...(combos ?? []), ...(rituals ?? [])].map((p) => p.id));
   const matches = matchConcern(concern, products);
   const singles = matches.filter((m) => !comboIds.has(m.product.id));
   const sets = matches.filter((m) => comboIds.has(m.product.id));

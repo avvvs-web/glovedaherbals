@@ -20,7 +20,7 @@ const CATEGORIES = [
 ];
 
 export default async function RitualsPage() {
-  const [combos, ...categories] = await Promise.all([getCollectionProducts("gloveda-combo"), ...CATEGORIES.map((c) => getCollectionProducts(c.id))]);
+  const [rituals, ...categories] = await Promise.all([getCollectionProducts("rituals"), ...CATEGORIES.map((c) => getCollectionProducts(c.id))]);
   const groups: BuilderGroup[] = CATEGORIES.map((c, i) => ({
     id: c.id,
     title: c.title,
@@ -37,10 +37,10 @@ export default async function RitualsPage() {
           <h1 id="rituals-title" className="gl-h1 shop-page__title">
             Rituals
           </h1>
-          <p className="gl-lead rituals__lead">Sets put together by Gloveda Herbals, ready to begin.</p>
-          {combos ? (
+          <p className="gl-lead rituals__lead">Rituals put together by Gloveda Herbals, ready to begin.</p>
+          {rituals ? (
             <ul className="rituals" role="list">
-              {combos.map((p, i) => {
+              {rituals.map((p, i) => {
                 const img = p.images[0];
                 const v = p.variants.find((x) => x.available) ?? p.variants[0];
                 return (

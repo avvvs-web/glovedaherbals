@@ -208,7 +208,8 @@ video {
 .nav__side {
   display: none;
   align-items: center;
-  gap: var(--space-7);
+  /* Five words (Rituals joined them, 2026-12-17) share the left half with the centred mark. */
+  gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -314,10 +315,10 @@ video {
     display: inline-grid;
   }
 }
-/* Narrower desktops: the four words on the left sit a little closer, so they stay clear of the mark. */
+/* Narrower desktops: the words on the left sit a little closer, so they stay clear of the mark. */
 @media (68rem <= width < 80rem) {
   .nav__side {
-    gap: var(--space-5);
+    gap: var(--space-4);
   }
 }
 @media (width >= 68rem) {
