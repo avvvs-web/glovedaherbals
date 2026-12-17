@@ -4,8 +4,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { CompleteRitual, type RitualItem } from "@/components/shop/CompleteRitual";
 import { BuyBar } from "@/components/shop/pdp/BuyBar";
 import { BuyNow, NotifyMe, ViewItem } from "@/components/shop/pdp/BuyNow";
-import { Rich } from "@/components/shop/pdp/Rich";
-import { ReadMore } from "@/components/shop/pdp/ReadMore";
+import { Description } from "@/components/shop/pdp/Description";
 import { Reviews } from "@/components/shop/pdp/Reviews";
 import { RecentlyViewed } from "@/components/shop/pdp/RecentlyViewed";
 import { StoreDown } from "@/components/shop/ProductCard";
@@ -155,14 +154,13 @@ export default async function ProductPage({ params }: PageProps<"/shop/products/
               <span className="gx-pdp__ratingCount">{reviewsLabel}</span>
             </a>
           ) : null}
-          {d.lede ? <p className="gx-pdp__lede">{d.lede}</p> : null}
           <p className="gx-pdp__priceRow">
             <span className="gx-pdp__price" data-price>{price}</span>
             <span className="gx-pdp__stock" data-in={product.available}>
               {product.available ? "In stock" : "Sold out"}
             </span>
           </p>
-          {d.aboutParagraphs.length ? <ReadMore paragraphs={d.aboutParagraphs} marks={product.emphasis} /> : null}
+          {product.html ? <Description html={product.html} long={product.html.replace(/<[^>]+>/g, "").length > 420} /> : null}
           <div className="gx-pdp__buy" id="pdp-buy">
             <AddButton variantId={variant.id} available={product.available} title={product.title} />
             <Heart handle={product.handle} title={product.title} />
@@ -186,134 +184,41 @@ export default async function ProductPage({ params }: PageProps<"/shop/products/
             ))}
           </ul>
           <GiftWrapCard priceText={giftWrap ? formatMoney(giftWrap.price) : null} />
+          {speaksTo.length ? (
+            <div className="gx-pdp__concerns">
+              <p className="gl-small">More for the same concern</p>
+              <ul role="list">
+                {speaksTo.map((c) => (
+                  <li key={c.slug}>
+                    <a className="gl-chip" href={shopUrl(`/concerns/${c.slug}`)}>
+                      {c.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {product.available && place.others.length ? (
             <CompleteRitual current={toItem(product)} others={place.others.map(toItem)} range={place.range?.name ?? "the range"} currency={process.env.SHOPIFY_CURRENCY ?? "INR"} />
           ) : null}
         </div>
       </div>
 
-      {d.helps.length || d.madeFor.length ? (
-        <section className="gx-band gx-band--sand" aria-labelledby="helps-title">
-          <div className="gl-container gx-grid">
-            <Reveal className="gx-col-5 gx-stack">
-              <p className="gx-label">{d.helps.length ? "What it does" : "Who it is for"}</p>
-              <h2 id="helps-title" className="gx-display gx-pdp__h">
-                {d.helps.length ? "What it helps with" : "Made for"}
-              </h2>
-              {speaksTo.length ? (
-                <div className="gx-pdp__concerns">
-                  <p className="gl-small">More for the same concern</p>
-                  <ul role="list">
-                    {speaksTo.map((c) => (
-                      <li key={c.slug}>
-                        <a className="gl-chip" href={shopUrl(`/concerns/${c.slug}`)}>
-                          {c.name}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-            </Reveal>
-            <div className="gx-col-7">
-              {d.helps.length ? (
-                <ol className="gx-pdp__helps" role="list">
-                  {d.helps.map((h, i) => (
-                    <li key={h}>
-                      <Reveal delay={i * 0.05} className="gx-pdp__help">
-                        <span className="gx-pdp__num" aria-hidden="true">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <span><Rich text={h} marks={product.emphasis} /></span>
-                      </Reveal>
-                    </li>
-                  ))}
-                </ol>
-              ) : null}
-              {d.madeFor.length ? (
-                <Reveal className="gx-pdp__for">
-                  {d.helps.length ? <h3 className="gx-label">Made for</h3> : null}
-                  <ul role="list">
-                    {d.madeFor.map((m) => (
-                      <li key={m}><Rich text={m} marks={product.emphasis} /></li>
-                    ))}
-                  </ul>
-                </Reveal>
-              ) : null}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {contents.length || d.works.length ? (
+      {/* A set's contents, linked to the products the store sells singly. The description itself is shown as
+          the store wrote it, above; this list only adds the links. */}
+      {contents.length ? (
         <section className="gx-band" aria-labelledby="set-title">
           <div className="gl-container gx-grid">
-            {contents.length ? (
-              <Reveal className="gx-col-6 gx-stack gx-pdp__set">
-                <p className="gx-label">{contents.length} products</p>
-                <h2 id="set-title" className="gx-title">
-                  In this set
-                </h2>
-                <ul className="gx-list" role="list">
-                  {contents.map((c) => (c.product ? <ProductRow key={c.name} product={c.product} /> : <li key={c.name} className="gx-pdp__plain">{c.name}</li>))}
-                </ul>
-              </Reveal>
-            ) : null}
-            {d.works.length ? (
-              <Reveal className="gx-col-6 gx-stack gx-pdp__set" delay={0.08}>
-                <p className="gx-label">{d.worksKind === "set" ? `${d.works.filter((w) => w.label).length} products` : "Step by step"}</p>
-                <h2 id={contents.length ? undefined : "set-title"} className="gx-title">
-                  {d.worksKind === "set" ? "In this set" : "How it works together"}
-                </h2>
-                <dl className="gx-pdp__works">
-                  {d.works.map((w) => (
-                    <div key={w.label ?? w.text}>
-                      {w.label ? <dt>{w.label}</dt> : null}
-                      <dd><Rich text={w.text} marks={product.emphasis} /></dd>
-                    </div>
-                  ))}
-                </dl>
-              </Reveal>
-            ) : null}
-          </div>
-        </section>
-      ) : null}
-
-      {d.steps.length ? (
-        <section className="gx-band gx-band--wine theme-wine gx-pdp__use" aria-labelledby="use-title">
-          <div className="gl-container">
-            <Reveal className="gx-stack">
-              <p className="gx-label">The ritual</p>
-              <h2 id="use-title" className="gx-display gx-pdp__h">
-                How to use
+            <Reveal className="gx-col-6 gx-stack gx-pdp__set">
+              <p className="gx-label">{contents.length} products</p>
+              <h2 id="set-title" className="gx-title">
+                In this set
               </h2>
+              <ul className="gx-list" role="list">
+                {contents.map((c) => (c.product ? <ProductRow key={c.name} product={c.product} /> : <li key={c.name} className="gx-pdp__plain">{c.name}</li>))}
+              </ul>
             </Reveal>
-            <ol className="gx-pdp__steps" role="list" data-count={Math.min(d.steps.length, 4)}>
-              {d.steps.map((s, i) => (
-                <li key={s}>
-                  <Reveal delay={i * 0.07} className="gx-pdp__step">
-                    <span className="gx-pdp__stepNum" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <p><Rich text={s} marks={product.emphasis} /></p>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
           </div>
-        </section>
-      ) : null}
-
-      {d.closing ? (
-        <section className="gx-band gx-pdp__closing">
-          <Reveal className="gl-container gl-container--narrow">
-            <hr className="gl-rule gl-rule--ornament" />
-            <p className="gx-title">{d.closing}</p>
-            <div className="gx-pdp__closingBuy">
-              <span className="gx-pdp__price" data-price>{price}</span>
-              <AddButton variantId={variant.id} available={product.available} title={product.title} />
-            </div>
-          </Reveal>
         </section>
       ) : null}
 

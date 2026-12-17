@@ -10,7 +10,6 @@ const STORE = (process.env.SHOPIFY_PUBLIC_STORE_URL ?? "https://glovedaherbals.c
 /** The store sells in Indian rupees (prices on the live storefront are shown as "Rs."). */
 const CURRENCY = process.env.SHOPIFY_CURRENCY ?? "INR";
 
-export type Emphasis = { text: string; italic?: boolean };
 export type ShopImage = { src: string; width: number; height: number };
 export type ShopVariant = { id: number; title: string; price: number; compareAtPrice: number | null; available: boolean };
 export type ShopProduct = {
@@ -19,8 +18,8 @@ export type ShopProduct = {
   title: string;
   /** Plain-text paragraphs from the store's product description. */
   description: string[];
-  /** Phrases the store's description sets in bold or italics, so pages can keep that formatting. */
-  emphasis: Emphasis[];
+  /** The store's description as Shopify formats it (headings, bold, lists, links), made safe to render. */
+  html: string;
   tags: string[];
   images: ShopImage[];
   variants: ShopVariant[];
@@ -64,20 +63,6 @@ function paragraphs(html: string | null): string[] {
     // The store's HTML sometimes runs two sentences together ("Ayurveda.Gloveda"); restore the space.
     .map((l) => l.replace(/\s+/g, " ").replace(/([a-z])\.([A-Z])/g, "$1. $2").trim())
     .filter(Boolean);
-}
-
-/**
- * The bold and italic phrases of a description (<strong>/<b>, <em>/<i>), as plain text. The text itself
- * goes through paragraphs() like the rest of the description, so the phrases match what pages show.
- */
-function emphasis(html: string | null): Emphasis[] {
-  if (!html) return [];
-  const out: Emphasis[] = [];
-  for (const m of html.matchAll(/<(strong|b|em|i)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
-    const text = paragraphs(m[2]).join(" ").trim();
-    if (text.length >= 3 && !out.some((e) => e.text === text)) out.push({ text, ...(/^(em|i)$/i.test(m[1]) ? { italic: true } : {}) });
-  }
-  return out;
 }
 
 /**
@@ -125,6 +110,111 @@ const approved = (handle: string, paras: string[]) => {
   return rules ? paras.flatMap((t) => rules.find((r) => r.from.test(t))?.to ?? t) : paras;
 };
 
+/**
+ * The approved copy rules, applied to the description's HTML: the paragraph (or heading or list item)
+ * whose text opens with the old wording is replaced, and everything else keeps Shopify's formatting.
+ * A rule with several lines is laid out the way the store writes them: a line ending in a colon is a
+ * bold label, and the short lines after it are a list.
+ */
+const escapeHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function linesToHtml(to: string | string[]): string {
+  if (typeof to === "string") return `<p>${escapeHtml(to)}</p>`;
+  const out: string[] = [];
+  let list: string[] = [];
+  let ordered = false;
+  const flush = () => {
+    if (list.length) out.push(`<${ordered ? "ol" : "ul"}>${list.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`);
+    list = [];
+  };
+  let inList = false;
+  for (const line of to) {
+    if (/:$/.test(line)) {
+      flush();
+      out.push(`<p><strong>${escapeHtml(line)}</strong></p>`);
+      inList = true;
+      ordered = /how to use|directions/i.test(line);
+    } else if (inList && line.length <= 80) list.push(line);
+    else {
+      flush();
+      inList = false;
+      out.push(`<p>${escapeHtml(line)}</p>`);
+    }
+  }
+  flush();
+  return out.join("");
+}
+function approvedHtml(handle: string, html: string): string {
+  const rules = APPROVED[handle];
+  if (!rules) return html;
+  return html.replace(/<(p|h[1-6]|li)\b[^>]*>([\s\S]*?)<\/\1>/g, (block, _tag, inner: string) => {
+    const text = decode(inner.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+    const rule = rules.find((r) => r.from.test(text));
+    return rule ? linesToHtml(rule.to) : block;
+  });
+}
+
+/**
+ * Shopify's description HTML, kept as the store formatted it but safe to put on the page. Only
+ * formatting tags pass (paragraphs, headings, bold, italics, underline, lists, links, quotes, rules,
+ * tables, images); every other tag is dropped and its text kept. Attributes are dropped except a link's
+ * href (web, mail, phone or on-site only), an image's https source and alt text, table spans, and a
+ * text alignment. Scripts, styles, frames and forms go with their contents, and empty paragraphs at
+ * the start and end (the editor leaves them) are trimmed.
+ */
+const ALLOWED = new Set(["p", "br", "h1", "h2", "h3", "h4", "h5", "h6", "strong", "b", "em", "i", "u", "s", "sub", "sup", "ul", "ol", "li", "a", "blockquote", "hr", "table", "thead", "tbody", "tfoot", "tr", "th", "td", "img", "span"]);
+const VOID = new Set(["br", "hr", "img"]);
+const attr = (attrs: string, name: string) => {
+  const m = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i").exec(attrs);
+  return m ? (m[1] ?? m[2] ?? m[3] ?? "") : null;
+};
+const quote = (v: string) => v.replace(/"/g, "&quot;").replace(/</g, "&lt;");
+export function safeHtml(html: string | null): string {
+  if (!html) return "";
+  const stripped = html
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<(script|style|iframe|object|embed|form|template|svg|math|noscript|textarea|select|button|video|audio)\b[\s\S]*?<\/\1\s*>/gi, "");
+  const out = stripped
+    .split(/(<[^<>]*>)/)
+    .map((part) => {
+      const tag = /^<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^>]*)>$/.exec(part);
+      if (!tag) return part.startsWith("<") && part.endsWith(">") ? "" : part.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const [, close, raw, attrs] = tag;
+      const name = raw.toLowerCase();
+      const keep = name === "b" ? "strong" : name === "i" ? "em" : name;
+      if (!ALLOWED.has(name)) return "";
+      if (close) return VOID.has(keep) ? "" : `</${keep}>`;
+      const kept: string[] = [];
+      if (keep === "a") {
+        const href = attr(attrs, "href")?.trim();
+        if (href && /^(https?:|mailto:|tel:|\/(?!\/)|#)/i.test(href)) {
+          kept.push(`href="${quote(href)}"`);
+          if (/^https?:/i.test(href)) kept.push('rel="noopener"');
+        }
+      }
+      if (keep === "img") {
+        let src = attr(attrs, "src")?.trim() ?? "";
+        if (src.startsWith("//")) src = `https:${src}`;
+        if (!/^https:\/\//i.test(src)) return "";
+        kept.push(`src="${quote(src)}"`, `alt="${quote(attr(attrs, "alt") ?? "")}"`, 'loading="lazy"');
+      }
+      if (keep === "td" || keep === "th")
+        for (const n of ["colspan", "rowspan"]) {
+          const v = attr(attrs, n);
+          if (v && /^\d{1,2}$/.test(v)) kept.push(`${n}="${v}"`);
+        }
+      const align = /text-align\s*:\s*(left|right|center|justify)/i.exec(attr(attrs, "style") ?? "");
+      if (align && /^(p|h[1-6]|li|td|th)$/.test(keep)) kept.push(`style="text-align:${align[1].toLowerCase()}"`);
+      return `<${keep}${kept.length ? ` ${kept.join(" ")}` : ""}>`;
+    })
+    .join("");
+  const empty = /<p>(?:\s|&nbsp;|<br>)*<\/p>/;
+  return out
+    .replace(new RegExp(`^(?:\\s*${empty.source})+`), "")
+    .replace(new RegExp(`(?:${empty.source}\\s*)+$`), "")
+    .replace(/<span>([\s\S]*?)<\/span>/g, "$1")
+    .trim();
+}
+
 const toProduct = (p: RawProduct): ShopProduct => {
   const variants = p.variants.map((v) => ({
     id: v.id,
@@ -138,7 +228,7 @@ const toProduct = (p: RawProduct): ShopProduct => {
     handle: p.handle,
     title: p.title,
     description: approved(p.handle, paragraphs(p.body_html)),
-    emphasis: emphasis(p.body_html),
+    html: approvedHtml(p.handle, safeHtml(p.body_html)),
     tags: p.tags.map(decode),
     images: p.images.map((i) => ({ src: i.src, width: i.width, height: i.height })),
     variants,

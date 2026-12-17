@@ -1716,18 +1716,6 @@ html[data-header="hidden"] .gx-rtabs[data-stuck="true"] {
 .gx-pdp__stock[data-in="true"]::before {
   background: var(--color-success);
 }
-.gx-pdp__about {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-1);
-}
-.gx-pdp__about p[data-clamped="true"] {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  line-clamp: 5;
-  overflow: hidden;
-}
 .gx-pdp__more {
   min-height: 44px;
   padding: 0;
@@ -2349,19 +2337,98 @@ html[data-header="hidden"] .gx-rtabs[data-stuck="true"] {
   }
 }
 
-/* Bold and italic phrases from the store's product descriptions. Marcellus has one weight and no italic,
-   and the site turns off synthesized faces elsewhere; here they are allowed, with the heading colour,
-   so the emphasis written in Shopify shows on the page. */
-.gx-rich {
+/* The product description as the store formats it in Shopify. Marcellus has one weight and no italic,
+   and the site turns off synthesized faces elsewhere; here they are allowed, so bold and italics written
+   in Shopify show on the page. Headings, lists and links take the site's own type and colours. */
+.gx-desc {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  width: 100%;
+}
+.gx-desc__body {
+  max-width: var(--measure);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--color-text);
   font-synthesis: weight style;
+  overflow-wrap: anywhere;
+}
+.gx-desc[data-clamped="true"] .gx-desc__body {
+  max-height: 15rem;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 65%, transparent);
+}
+.gx-desc__body > :first-child {
+  margin-top: 0;
+}
+.gx-desc__body > :last-child {
+  margin-bottom: 0;
+}
+.gx-desc__body :where(p, ul, ol, blockquote, table) {
+  margin: 0 0 var(--space-3);
+}
+.gx-desc__body :where(h1, h2, h3, h4, h5, h6) {
+  margin: var(--space-5) 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: var(--leading-snug);
   color: var(--color-heading);
 }
-strong.gx-rich {
-  font-weight: 700;
+.gx-desc__body :where(h1, h2) {
+  font-size: var(--text-xl);
 }
-em.gx-rich {
+.gx-desc__body :where(h3, h4, h5, h6) {
+  font-size: var(--text-lg);
+}
+.gx-desc__body strong {
+  font-weight: 700;
+  color: var(--color-heading);
+}
+.gx-desc__body em {
   font-style: italic;
 }
-.gx-pdp__aboutHead {
-  margin: var(--space-3) 0 0;
+/* The site resets list markers elsewhere; the store's own lists keep theirs. */
+.gx-desc__body ul {
+  list-style: disc;
+  padding-left: 1.25em;
+}
+.gx-desc__body ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+.gx-desc__body li {
+  margin-bottom: var(--space-1);
+}
+.gx-desc__body li::marker {
+  color: var(--color-ornament);
+}
+.gx-desc__body a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-ornament);
+  text-underline-offset: 0.25em;
+}
+.gx-desc__body blockquote {
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--color-ornament);
+}
+.gx-desc__body hr {
+  margin: var(--space-4) 0;
+  border: 0;
+  border-top: var(--border-hair);
+}
+.gx-desc__body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+.gx-desc__body table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.gx-desc__body :where(th, td) {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-hair);
+  text-align: left;
 }
