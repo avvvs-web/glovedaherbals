@@ -66,94 +66,6 @@ function paragraphs(html: string | null): string[] {
 }
 
 /**
- * The client's approved copy deck (2026-11-26) rewrites a few paragraphs of the Shopify descriptions.
- * Each rule replaces one paragraph, found by its opening words, and applies only while Shopify still
- * has the old wording: once the description is updated in Shopify, the rule simply stops matching.
- */
-const APPROVED: Record<string, { from: RegExp; to: string | string[] }[]> = {
-  "gloveda-face-wash": [
-    {
-      from: /^Designed for care, not correction/,
-      to: "A gentle yet thorough cleanse that removes impurities while respecting your skin's natural moisture barrier, keeping it fresh, balanced and comfortable for everyday use.",
-    },
-  ],
-  "gloveda-shampoo": [
-    {
-      from: /^Formulated for care, not correction/,
-      to: "Healthy hair starts with gentle care. This shampoo supports long-term hair health while maintaining softness, strength and natural shine from root to tip.",
-    },
-  ],
-  "gloveda-conditioner": [
-    {
-      from: /^Gloveda Conditioner is the final step in your hair care ritual/,
-      // Shopify has only this paragraph; the approved copy adds what it helps with, how to use it and a closing line.
-      to: [
-        "Gloveda Conditioner is the final step in your hair care ritual—crafted to protect, nourish, and seal moisture without weighing your hair down. Made for smooth, silky hair, not heavy, coated finishes, it tames frizz and softens every strand with each wash. Thoughtfully formulated to smoothen frizz, soften strands, and leave your hair with a naturally silky finish.",
-        "Why you'll love it:",
-        "Reduced frizz",
-        "Softening strands",
-        "A silky, smooth finish",
-        "Healthier looking hair",
-        "How to use:",
-        "After shampooing, gently squeeze out excess water.",
-        "Apply to the mid-lengths and ends of your hair.",
-        "Leave on for 2 to 3 minutes.",
-        "Rinse thoroughly.",
-        "Use 2–3 times a week for best results.",
-        "Intentional care, refined over generations — made for lifelong hair wellness.",
-      ],
-    },
-  ],
-};
-const approved = (handle: string, paras: string[]) => {
-  const rules = APPROVED[handle];
-  return rules ? paras.flatMap((t) => rules.find((r) => r.from.test(t))?.to ?? t) : paras;
-};
-
-/**
- * The approved copy rules, applied to the description's HTML: the paragraph (or heading or list item)
- * whose text opens with the old wording is replaced, and everything else keeps Shopify's formatting.
- * A rule with several lines is laid out the way the store writes them: a line ending in a colon is a
- * bold label, and the short lines after it are a list.
- */
-const escapeHtml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-function linesToHtml(to: string | string[]): string {
-  if (typeof to === "string") return `<p>${escapeHtml(to)}</p>`;
-  const out: string[] = [];
-  let list: string[] = [];
-  let ordered = false;
-  const flush = () => {
-    if (list.length) out.push(`<${ordered ? "ol" : "ul"}>${list.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`);
-    list = [];
-  };
-  let inList = false;
-  for (const line of to) {
-    if (/:$/.test(line)) {
-      flush();
-      out.push(`<p><strong>${escapeHtml(line)}</strong></p>`);
-      inList = true;
-      ordered = /how to use|directions/i.test(line);
-    } else if (inList && line.length <= 80) list.push(line);
-    else {
-      flush();
-      inList = false;
-      out.push(`<p>${escapeHtml(line)}</p>`);
-    }
-  }
-  flush();
-  return out.join("");
-}
-function approvedHtml(handle: string, html: string): string {
-  const rules = APPROVED[handle];
-  if (!rules) return html;
-  return html.replace(/<(p|h[1-6]|li)\b[^>]*>([\s\S]*?)<\/\1>/g, (block, _tag, inner: string) => {
-    const text = decode(inner.replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
-    const rule = rules.find((r) => r.from.test(text));
-    return rule ? linesToHtml(rule.to) : block;
-  });
-}
-
-/**
  * Shopify's description HTML, kept as the store formatted it but safe to put on the page. Only
  * formatting tags pass (paragraphs, headings, bold, italics, underline, lists, links, quotes, rules,
  * tables, images); every other tag is dropped and its text kept. Attributes are dropped except a link's
@@ -227,8 +139,8 @@ const toProduct = (p: RawProduct): ShopProduct => {
     id: p.id,
     handle: p.handle,
     title: p.title,
-    description: approved(p.handle, paragraphs(p.body_html)),
-    html: approvedHtml(p.handle, safeHtml(p.body_html)),
+    description: paragraphs(p.body_html),
+    html: safeHtml(p.body_html),
     tags: p.tags.map(decode),
     images: p.images.map((i) => ({ src: i.src, width: i.width, height: i.height })),
     variants,
