@@ -9,6 +9,7 @@ const columns = [
     links: [
       ...collections.map((c) => ({ name: c.name, href: shopUrl(c.path) })),
       { name: "Best sellers", href: shopUrl("/collections/best-sellers") },
+      { name: "Sets and gifting", href: shopUrl("/collections/gloveda-combo") },
       { name: "Shop by concern", href: shopUrl("/concerns") },
       { name: "Shop all products", href: shopUrl("/collections/all") },
     ],
@@ -16,9 +17,8 @@ const columns = [
   {
     title: "Rituals",
     links: [
-      { name: "Ready-made rituals", href: shopUrl("/rituals") },
+      { name: "Rituals", href: shopUrl("/rituals") },
       { name: "Build your own ritual", href: shopUrl("/rituals#build") },
-      { name: "Sets and gifting", href: shopUrl("/collections/gloveda-combo") },
     ],
   },
   {
